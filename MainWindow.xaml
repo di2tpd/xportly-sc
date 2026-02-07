@@ -1,0 +1,169 @@
+<Window x:Class="QueryGetter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Xportly - Oracle PL/SQL Query Executor" 
+        Height="700" Width="1000" 
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Normal"
+        Closing="Window_Closing"
+        Icon="img/xportly.ico">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,5,0">
+
+                <GroupBox Header="Database Connection" Margin="0,0,0,8" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Label Content="Connection:" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                            <ComboBox Grid.Column="1" x:Name="ConnectionComboBox" 
+                                     VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12" Height="26" 
+                                     DisplayMemberPath="Name" SelectedValuePath="ConnectionString"
+                                     SelectionChanged="ConnectionComboBox_SelectionChanged"/>
+                            <Button Grid.Column="2" Content="Manage..." x:Name="ManageConnectionsButton" 
+                                    Click="ManageConnectionsButton_Click" Padding="12,0" FontSize="12" Height="26" Margin="0,0,5,0"/>
+                            <Button Grid.Column="3" Content="Test Connection" x:Name="TestConnectionButton" 
+                                    Click="TestConnectionButton_Click" Padding="12,0" FontSize="12" Height="26"/>
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Label Content="Connection String:" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                            <TextBox Grid.Column="1" x:Name="ConnectionStringTextBox" 
+                                     VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12" Height="26" 
+                                     VerticalContentAlignment="Center" IsReadOnly="True" Background="#F5F5F5"/>
+                            <Button Grid.Column="2" Content="New Window" x:Name="NewWindowButton" 
+                                    Click="NewWindowButton_Click" Padding="12,0" FontSize="12" Height="26"
+                                    ToolTip="Open a new window with a different connection"/>
+                        </Grid>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Excel Output Folder" Margin="0,0,0,8" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Output Folder:" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                        <TextBox Grid.Column="1" x:Name="OutputFolderTextBox" 
+                                 VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12" Height="26" VerticalContentAlignment="Center"
+                                 Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="2" Content="Browse..." x:Name="BrowseFolderButton" 
+                                Click="BrowseFolderButton_Click" Padding="12,0" FontSize="12" Height="26"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Query Management" Margin="0,0,0,8" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Add New Query" x:Name="AddQueryButton" 
+                                Click="AddQueryButton_Click" HorizontalAlignment="Left" Padding="15,0" FontSize="12" Height="30" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="Load Query" x:Name="LoadQueryButton" 
+                                Click="LoadQueryButton_Click" HorizontalAlignment="Left" Padding="15,0" FontSize="12" Height="30" Margin="0,0,5,0"/>
+                        <Button Grid.Column="3" Content="Run All Queries" x:Name="RunAllButton" 
+                                Click="RunAllButton_Click" Padding="20,0" FontWeight="Bold" FontSize="12" Height="30"
+                                Background="#4CAF50" Foreground="White"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Query List" Padding="5">
+                    <DataGrid x:Name="QueriesDataGrid" 
+                              AutoGenerateColumns="False" 
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              SelectionChanged="QueriesDataGrid_SelectionChanged"
+                              CellEditEnding="QueriesDataGrid_CellEditEnding"
+                              MinHeight="200"
+                              MaxHeight="400" 
+                              RowHeight="32"
+                              FontSize="12"
+                              HeadersVisibility="Column"
+                              VerticalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="150" IsReadOnly="False"/>
+                            <DataGridTextColumn Header="Query" Binding="{Binding QueryText}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Output File" Binding="{Binding OutputFileName, UpdateSourceTrigger=PropertyChanged}" Width="180" IsReadOnly="False"/>
+                            <DataGridTemplateColumn Header="Actions" Width="270">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Run" Click="RunQueryButton_Click" 
+                                                    Tag="{Binding}" Margin="2" Padding="8,2" FontSize="11" Height="24"
+                                                    Background="#2196F3" Foreground="White" FontWeight="Bold"/>
+                                            <Button Content="Edit" Click="EditQueryButton_Click" 
+                                                    Tag="{Binding}" Margin="2" Padding="8,2" FontSize="11" Height="24"/>
+                                            <Button Content="Save" Click="SaveQueryButton_Click" 
+                                                    Tag="{Binding}" Margin="2" Padding="8,2" FontSize="11" Height="24"/>
+                                            <Button Content="Delete" Click="DeleteQueryButton_Click" 
+                                                    Tag="{Binding}" Margin="2" Padding="8,2" FontSize="11" Height="24"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Progress" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="5,0">
+                                            <ProgressBar Minimum="0" Maximum="100" 
+                                 Value="{Binding ProgressValue, UpdateSourceTrigger=PropertyChanged}" 
+                                 Height="10" />
+                                            <TextBlock Text="{Binding ProgressValue, StringFormat={}{0}%}" 
+                               FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <!-- Footer with image and credit text -->
+                <Border Margin="0,15,0,5" Padding="10" Background="#F9F9F9" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Image Source="img/didit-pixel.png" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="xportly created by didit praditya d" 
+                                   FontSize="11" 
+                                   Foreground="#666666" 
+                                   VerticalAlignment="Center"
+                                   FontStyle="Italic"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StatusBar Grid.Row="1" x:Name="StatusBar" Height="26" FontSize="12" Margin="-10,5,-10,-10">
+            <StatusBarItem Margin="10,0">
+                <TextBlock x:Name="StatusTextBlock" Text="Ready" VerticalAlignment="Center"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
